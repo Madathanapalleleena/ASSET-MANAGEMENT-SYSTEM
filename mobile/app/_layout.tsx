@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Slot, useRouter, useSegments } from 'expo-router'
 import { PaperProvider, MD3LightTheme } from 'react-native-paper'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -19,6 +19,11 @@ function RootLayoutNav() {
   const { session, setSession, fetchProfile } = useAuthStore()
   const segments = useSegments()
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -35,13 +40,14 @@ function RootLayoutNav() {
   }, [])
 
   useEffect(() => {
+    if (!mounted) return
     const inAuthGroup = segments[0] === '(auth)'
     if (!session && !inAuthGroup) {
       router.replace('/(auth)/login')
     } else if (session && inAuthGroup) {
       router.replace('/(app)/(tabs)/')
     }
-  }, [session, segments])
+  }, [session, segments, mounted])
 
   return <Slot />
 }

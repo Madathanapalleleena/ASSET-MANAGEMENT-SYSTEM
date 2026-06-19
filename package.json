@@ -1,10 +1,6 @@
 {
   "name": "asset-management-system",
   "private": true,
-  "workspaces": [
-    "mobile",
-    "web"
-  ],
   "scripts": {
     "mobile": "cd mobile && npx expo start",
     "web": "cd web && npm run dev"

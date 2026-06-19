@@ -1,39 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Text, Button } from 'react-native-paper'
-import { BarCodeScanner } from 'expo-barcode-scanner'
+import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useRouter } from 'expo-router'
 import { Colors, Spacing } from '../../../constants/theme'
 
 export default function ScanScreen() {
   const router = useRouter()
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null)
+  const [permission, requestPermission] = useCameraPermissions()
   const [scanned, setScanned] = useState(false)
-
-  useEffect(() => {
-    BarCodeScanner.requestPermissionsAsync().then(({ status }) => {
-      setHasPermission(status === 'granted')
-    })
-  }, [])
 
   const handleBarCodeScanned = ({ data }: { data: string }) => {
     setScanned(true)
-    // QR URLs look like: https://yourapp.com/item/ITEM_ID
     const itemId = data.split('/item/')?.[1]
     if (itemId) {
       router.push(`/(app)/items/${itemId}`)
     }
   }
 
-  if (hasPermission === null) {
-    return (
-      <View style={styles.centered}>
-        <Text variant="bodyLarge">Requesting camera permission...</Text>
-      </View>
-    )
+  if (!permission) {
+    return <View style={styles.centered} />
   }
 
-  if (hasPermission === false) {
+  if (!permission.granted) {
     return (
       <View style={styles.centered}>
         <Text style={styles.emoji}>📷</Text>
@@ -41,18 +30,17 @@ export default function ScanScreen() {
         <Text variant="bodyMedium" style={styles.subtitle}>
           Allow camera access to scan QR codes on your items.
         </Text>
-        <Button mode="contained" onPress={() => BarCodeScanner.requestPermissionsAsync()}>
-          Grant Permission
-        </Button>
+        <Button mode="contained" onPress={requestPermission}>Grant Permission</Button>
       </View>
     )
   }
 
   return (
     <View style={styles.container}>
-      <BarCodeScanner
-        onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
+      <CameraView
         style={StyleSheet.absoluteFillObject}
+        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
       />
       <View style={styles.overlay}>
         <View style={styles.scanFrame} />
@@ -79,7 +67,6 @@ const styles = StyleSheet.create({
   scanFrame: {
     width: 240, height: 240, borderWidth: 3,
     borderColor: Colors.primary, borderRadius: 16,
-    backgroundColor: 'transparent',
   },
   hint: { color: '#fff', marginTop: Spacing.xl, textAlign: 'center', paddingHorizontal: Spacing.xl },
   scanAgain: { marginTop: Spacing.lg, backgroundColor: Colors.primary },
