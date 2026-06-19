@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Asset Management",
+    "slug": "asset-management",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "assetmanagement",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#6366f1"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.sravan.assetmanagement"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6366f1"
+      },
+      "package": "com.sravan.assetmanagement"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-barcode-scanner",
+        { "cameraPermission": "Allow Asset Management to access your camera to scan QR codes." }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Allow Asset Management to access your photos to upload item images." }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
