@@ -21,7 +21,7 @@ async function fetchItemForQR(id: string) {
   return data as Item
 }
 
-const QR_DEEP_LINK = 'assetmgmt://item/'
+const QR_DEEP_LINK = 'assetmanagement://item/'
 
 export default function QRScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
